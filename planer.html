@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Мій Планер</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6fb;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 {
+      margin-top: 20px;
+      color: #333;
+    }
+    #taskInput {
+      width: 70%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    button {
+      padding: 10px 15px;
+      margin: 5px;
+      border: none;
+      border-radius: 8px;
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      width: 80%;
+    }
+    li {
+      background: white;
+      margin: 5px 0;
+      padding: 10px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    li.done {
+      text-decoration: line-through;
+      color: gray;
+    }
+    .deleteBtn {
+      background: red;
+    }
+    .deleteBtn:hover {
+      background: darkred;
+    }
+  </style>
+</head>
+<body>
+  <h1>Мій Планер</h1>
+  <input id="taskInput" type="text" placeholder="Введіть завдання...">
+  <button onclick="addTask()">Додати</button>
+  <ul id="taskList"></ul>
+
+  <script>
+    const taskInput = document.getElementById("taskInput");
+    const taskList = document.getElementById("taskList");
+
+    // Завантаження із localStorage
+    window.onload = () => {
+      const savedTasks = JSON.parse(localStorage.getItem("tasks")) || [];
+      savedTasks.forEach(task => addTask(task.text, task.done));
+    };
+
+    function addTask(text = taskInput.value, done = false) {
+      if (text === "") return;
+
+      const li = document.createElement("li");
+      li.textContent = text;
+      if (done) li.classList.add("done");
+
+      li.addEventListener("click", () => {
+        li.classList.toggle("done");
+        saveTasks();
+      });
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.textContent = "Видалити";
+      deleteBtn.classList.add("deleteBtn");
+      deleteBtn.onclick = () => {
+        li.remove();
+        saveTasks();
+      };
+
+      li.appendChild(deleteBtn);
+      taskList.appendChild(li);
+
+      taskInput.value = "";
+      saveTasks();
+    }
+
+    function saveTasks() {
+      const tasks = [];
+      document.querySelectorAll("#taskList li").forEach(li => {
+        tasks.push({
+          text: li.childNodes[0].textContent,
+          done: li.classList.contains("done")
+        });
+      });
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+  </script>
+</body>
+</html>
